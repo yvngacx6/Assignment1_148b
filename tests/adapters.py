@@ -27,7 +27,10 @@ def run_linear(
     Returns:
         Float[Tensor, "... d_out"]: The transformed output of your linear module.
     """
-    raise NotImplementedError
+    from eecs148b_hw1.model import Linear
+    linear = Linear(d_in, d_out)
+    linear.weight.data = weights
+    return linear(in_features)
 
 
 def run_embedding(
@@ -48,7 +51,10 @@ def run_embedding(
     Returns:
         Float[Tensor, "... d_model"]: Batch of embeddings returned by your Embedding layer.
     """
-    raise NotImplementedError
+    from eecs148b_hw1.model import Embedding
+    embedding = Embedding(vocab_size, d_model)
+    embedding.weight.data = weights
+    return embedding(token_ids)
 
 
 def run_ffn(
@@ -77,7 +83,10 @@ def run_ffn(
     # You can also manually assign the weights
     # ffn.fc1.weight.data = w1_weight
     # ffn.fc2.weight.data = w2_weight
-    raise NotImplementedError
+    from eecs148b_hw1.model import FFN
+    ffn = FFN(d_model, d_ff)
+    ffn.load_state_dict({"fc1.weight": w1_weight, "fc2.weight": w2_weight})
+    return ffn(in_features)
 
 
 def run_layernorm(
@@ -100,7 +109,11 @@ def run_layernorm(
     Returns:
         Float[Tensor, "... d_model"]: Tensor with the output of running LayerNorm on `in_features`.
     """
-    raise NotImplementedError
+    from eecs148b_hw1.model import LayerNorm
+    layer_norm = LayerNorm(d_model, eps)
+    layer_norm.weight.data = weight
+    layer_norm.bias.data = bias
+    return layer_norm(in_features)
 
 
 def run_sinusoidal_pe(
@@ -109,7 +122,9 @@ def run_sinusoidal_pe(
     token_positions: Int[Tensor, " ... sequence_length"],
 ) -> Float[Tensor, " ... sequence_length d_model"]:
     """Return sinusoidal positional embeddings for the given token positions."""
-    raise NotImplementedError
+    from eecs148b_hw1.model import SinusoidalPositionalEncoding
+    sinusoidal_pe = SinusoidalPositionalEncoding(d_model, max_seq_len)
+    return sinusoidal_pe(token_positions)
 
 
 def run_scaled_dot_product_attention(
@@ -130,7 +145,8 @@ def run_scaled_dot_product_attention(
     Returns:
         Float[Tensor, " ... queries d_v"]: Output of SDPA
     """
-    raise NotImplementedError
+    from eecs148b_hw1.model import scaled_dot_product_attention
+    return scaled_dot_product_attention(Q, K, V, mask)
 
 
 def run_multihead_self_attention(
@@ -164,7 +180,15 @@ def run_multihead_self_attention(
         Float[Tensor, " ... sequence_length d_out"]: Tensor with the output of running your optimized, batched multi-headed attention
         implementation with the given QKV projection weights and input features.
     """
-    raise NotImplementedError
+    from eecs148b_hw1.model import MultiHeadSelfAttention
+    mhsa = MultiHeadSelfAttention(d_model, num_heads)
+    mhsa.load_state_dict({
+        "q_proj.weight": q_proj_weight,
+        "k_proj.weight": k_proj_weight,
+        "v_proj.weight": v_proj_weight,
+        "output_proj.weight": o_proj_weight,
+    })
+    return mhsa(in_features)
 
 
 def run_transformer_block(
@@ -233,7 +257,10 @@ def run_transformer_block(
         Float[Tensor, "batch sequence_length d_model"] Tensor with the output of
         running the Transformer block on the input features.
     """
-    raise NotImplementedError
+    from eecs148b_hw1.model import TransformerBlock
+    transformer_block = TransformerBlock(d_model, num_heads, d_ff)
+    transformer_block.load_state_dict(weights)
+    return transformer_block(in_features)
 
 
 def run_transformer_lm(
@@ -317,7 +344,10 @@ def run_transformer_lm(
         Float[Tensor, "batch_size sequence_length vocab_size"]: Tensor with the predicted unnormalized
         next-word distribution for each token.
     """
-    raise NotImplementedError
+    from eecs148b_hw1.model import TransformerLM
+    transformer_lm = TransformerLM(vocab_size, context_length, d_model, num_layers, num_heads, d_ff)
+    transformer_lm.load_state_dict(weights)
+    return transformer_lm(in_indices)
 
 
 def run_get_batch(
@@ -340,7 +370,8 @@ def run_get_batch(
         is the sampled input sequences, and the second tuple item is the corresponding
         language modeling labels.
     """
-    raise NotImplementedError
+    from eecs148b_hw1.model import get_batch
+    return get_batch(dataset, batch_size, context_length, device)
 
 
 def run_softmax(in_features: Float[Tensor, " ..."], dim: int) -> Float[Tensor, " ..."]:
@@ -356,7 +387,8 @@ def run_softmax(in_features: Float[Tensor, " ..."], dim: int) -> Float[Tensor, "
         Float[Tensor, "..."]: Tensor of with the same shape as `in_features` with the output of
         softmax normalizing the specified `dim`.
     """
-    raise NotImplementedError
+    from eecs148b_hw1.model import softmax
+    return softmax(in_features, dim)
 
 
 def run_cross_entropy(
@@ -374,7 +406,8 @@ def run_cross_entropy(
     Returns:
         Float[Tensor, ""]: The average cross-entropy loss across examples.
     """
-    raise NotImplementedError
+    from eecs148b_hw1.model import cross_entropy
+    return cross_entropy(inputs, targets)
 
 
 def get_tokenizer(
@@ -397,7 +430,8 @@ def get_tokenizer(
     Returns:
         A BPE tokenizer that uses the provided vocab, merges, and special tokens.
     """
-    raise NotImplementedError
+    from eecs148b_hw1.tokenizer import Tokenizer
+    return Tokenizer(vocab, merges, special_tokens)
 
 
 def run_train_bpe(
@@ -427,4 +461,5 @@ def run_train_bpe(
                 representing that <token1> was merged with <token2>.
                 Merges are ordered by order of creation.
     """
-    raise NotImplementedError
+    from eecs148b_hw1.tokenizer import train_bpe
+    return train_bpe(input_path, vocab_size, special_tokens)

@@ -1,7 +1,14 @@
 import os
 import pickle
+import sys
 from pathlib import Path
 from typing import TypeVar
+
+# `resource` is a Unix-only module; stub it out on Windows so test_tokenizer.py
+# can be imported (the memory-limit tests are already skipped on non-Linux).
+if sys.platform == "win32":
+    from unittest import mock
+    sys.modules.setdefault("resource", mock.MagicMock())
 
 import numpy as np
 import pytest
